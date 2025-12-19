@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.university.grade.proto";
+option java_outer_classname = "GradeProto";
+
+package university.grade;
+
+// Main gRPC Service
+service GradeService {
+  // Get a single grade by ID
+  rpc GetGrade(GetGradeRequest) returns (GradeResponse);
+  
+  // Get all grades for a student
+  rpc GetStudentGrades(StudentGradesRequest) returns (StudentGradesResponse);
+  
+  // Get all grades for a course
+  rpc GetCourseGrades(CourseGradesRequest) returns (CourseGradesResponse);
+  
+  // Add a new grade
+  rpc AddGrade(AddGradeRequest) returns (GradeResponse);
+  
+  // Update an existing grade
+  rpc UpdateGrade(UpdateGradeRequest) returns (GradeResponse);
+  
+  // Delete a grade
+  rpc DeleteGrade(DeleteGradeRequest) returns (DeleteResponse);
+  
+  // Calculate student average
+  rpc CalculateStudentAverage(AverageRequest) returns (AverageResponse);
+  
+  // Get all grades (for admin)
+  rpc GetAllGrades(GetAllGradesRequest) returns (GetAllGradesResponse);
+}
+
+// Message Definitions
+message Grade {
+  string id = 1;
+  string studentId = 2;
+  string courseId = 3;
+  double value = 4;
+  string date = 5;
+  string createdBy = 6;
+  string semester = 7;
+  string academicYear = 8;
+}
+
+message GetGradeRequest {
+  string id = 1;
+}
+
+message GradeResponse {
+  Grade grade = 1;
+  string message = 2;
+}
+
+message StudentGradesRequest {
+  string studentId = 1;
+  string semester = 2;       // optional filter
+  string academicYear = 3;   // optional filter
+}
+
+message StudentGradesResponse {
+  repeated Grade grades = 1;
+  double average = 2;
+  int32 totalGrades = 3;
+}
+
+message CourseGradesRequest {
+  string courseId = 1;
+  string academicYear = 2;
+}
+
+message CourseGradesResponse {
+  repeated Grade grades = 1;
+  double average = 2;
+  int32 totalStudents = 3;
+}
+
+message AddGradeRequest {
+  string studentId = 1;
+  string courseId = 2;
+  double value = 3;
+  string semester = 4;
+  string academicYear = 5;
+}
+
+message UpdateGradeRequest {
+  string id = 1;
+  double value = 2;
+}
+
+message DeleteGradeRequest {
+  string id = 1;
+}
+
+message DeleteResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message AverageRequest {
+  string studentId = 1;
+  string semester = 2;
+  string academicYear = 3;
+}
+
+message AverageResponse {
+  double average = 1;
+  int32 gradeCount = 2;
+  string studentId = 3;
+}
+
+message GetAllGradesRequest {
+  int32 page = 1;
+  int32 pageSize = 2;
+}
+
+message GetAllGradesResponse {
+  repeated Grade grades = 1;
+  int32 totalCount = 2;
+  int32 page = 3;
+}

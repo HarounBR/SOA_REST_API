@@ -1,0 +1,48 @@
+server:
+  port: 8080
+  http2:
+    enabled: true  
+
+spring:
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+      routes:
+        - id: auth-service
+          uri: http://auth-service:4000
+          predicates:
+            - Path=/v1/auth/**
+
+        - id: student-service
+          uri: http://student-service:3002
+          predicates:
+            - Path=/v1/students/**
+
+        - id: course-service
+          uri: http://course-service:8082
+          predicates:
+            - Path=/v1/courses/**
+
+        # gRPC route for grade-service
+        - id: grade-service-grpc
+          uri: grpc://grade-service:7000
+          predicates:
+            - Path=/university.grade.GradeService/**
+          metadata:
+            protocol: grpc
+
+        # REST wrapper route for grade-service (for frontend compatibility)
+        - id: grade-service-rest
+          uri: http://grade-service:7001
+          predicates:
+            - Path=/v1/grades/**

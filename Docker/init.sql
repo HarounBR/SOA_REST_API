@@ -1,0 +1,5 @@
+CREATE DATABASE IF NOT EXISTS course_db;
+CREATE DATABASE IF NOT EXISTS grade_db;
+GRANT ALL PRIVILEGES ON course_db.* TO 'course_user'@'%';
+GRANT ALL PRIVILEGES ON grade_db.* TO 'root'@'%';
+FLUSH PRIVILEGES;

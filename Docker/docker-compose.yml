@@ -1,0 +1,80 @@
+services:
+  mongodb:
+    image: mongo:6
+    container_name: mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-password}
+      MONGO_INITDB_DATABASE: auth-db
+    
+
+  auth-service:
+    build: ../services/auth-service
+    container_name: auth-service
+    env_file:
+      - ../services/auth-service/.env
+    depends_on:
+      - mongodb
+    
+
+  student-service:
+    build: ../services/student-service
+    container_name: student-service
+    env_file:
+      - ../services/student-service/.env
+    depends_on:
+      - mongodb
+
+  mysqldb:
+    image: mysql:8.0
+    container_name: mysqldb
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-password}
+      MYSQL_DATABASE: course_db
+      MYSQL_USER: ${MYSQL_USER:-course_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-course_pass}
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      timeout: 20s
+      retries: 10
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  course-service:
+    build: ../services/course-service
+    container_name: course-service
+    env_file:
+      - ../services/course-service/.env
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+
+  grade-service:
+    build: ../services/grade-service
+    container_name: grade-service
+    env_file:
+      - ../services/grade-service/.env
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+
+  api-gateway:
+    build: ../services/api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - student-service
+      - course-service
+      - grade-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+  frontend:
+    build: ../UI
+    container_name: frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
