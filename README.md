@@ -113,7 +113,5 @@ This project follows professional security standards:
 ---
 
 ## 👨‍💻 Contributor
-- **HarounBR** - *Third-year LGLSI student*
+- **Haroun Ben Romdan** - *Third-year LGLSI student*
 
----
-*Developed as part of the SOA Architecture Course.*
